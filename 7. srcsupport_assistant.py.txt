@@ -1,0 +1,26 @@
+"""
+Support Assistant: rule-based + retrieval fallback.
+Replace with RAG/LLM if you have API access.
+"""
+import re
+
+FAQ = {
+    "where is my order": "You can track your order in real-time from the order status page. If the status hasn't updated in 5 minutes, please contact support.",
+    "cancel order": "Orders can be cancelled within 60 seconds of placement. After the restaurant starts preparing, cancellation may incur a fee.",
+    "refund": "Refunds are processed within 3-5 business days after cancellation approval. Check your payment method for updates.",
+    "delivery time": "Estimated delivery time is shown at checkout based on restaurant prep time and distance. Peak hours may add 5-10 minutes.",
+    "wrong order": "Please share your order ID and a photo of the received items. We'll resolve it within 24 hours.",
+}
+
+def answer_query(query: str) -> str:
+    q = query.lower().strip()
+    # Exact keyword match
+    for key, ans in FAQ.items():
+        if key in q:
+            return ans
+    # Fallback
+    return "I couldn't find an exact answer. Please contact human support with your order ID for faster resolution."
+
+if __name__ == "__main__":
+    print(answer_query("where is my order"))
+    print(answer_query("I want a refund"))

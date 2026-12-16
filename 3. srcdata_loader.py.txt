@@ -1,0 +1,20 @@
+import pandas as pd
+from src.config import RAW_DATA_PATH
+
+def load_orders(path=None):
+    """Load order data. Replace with your actual data source."""
+    path = path or RAW_DATA_PATH
+    df = pd.read_csv(path)
+    return df
+
+def basic_clean(df):
+    """Basic cleaning: drop duplicates, handle missing values."""
+    df = df.drop_duplicates()
+    # Fill numeric missing with median
+    num_cols = df.select_dtypes(include=["number"]).columns
+    df[num_cols] = df[num_cols].fillna(df[num_cols].median())
+    # Fill categorical missing with mode
+    cat_cols = df.select_dtypes(include=["object"]).columns
+    for c in cat_cols:
+        df[c] = df[c].fillna(df[c].mode()[0] if not df[c].mode().empty else "unknown")
+    return df

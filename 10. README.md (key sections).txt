@@ -1,0 +1,14 @@
+# Zomato Order Intelligence Platform
+
+## Modules
+1. **Delivery Time Prediction** — XGBoost regressor, MAE/R2 evaluation
+2. **Cancellation Risk** — XGBoost classifier with class-imbalance handling
+3. **Support Assistant** — FAQ retrieval (extendable to RAG/LLM)
+
+## Quick Start
+```bash
+pip install -r requirements.txt
+# Place your orders.csv in data/
+python -m src.train_delivery_time
+python -m src.train_cancellation
+uvicorn api.app:app --reload

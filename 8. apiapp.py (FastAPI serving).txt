@@ -1,0 +1,55 @@
+import joblib
+import pandas as pd
+from fastapi import FastAPI
+from pydantic import BaseModel
+from typing import Optional
+
+from src.config import (
+    DELIVERY_MODEL_PATH, CANCELLATION_MODEL_PATH,
+    CATEGORICAL_FEATURES, NUMERICAL_FEATURES
+)
+from src.support_assistant import answer_query
+
+app = FastAPI(title="Zomato Order Intelligence API")
+
+delivery_model = joblib.load(DELIVERY_MODEL_PATH)
+cancellation_model = joblib.load(CANCELLATION_MODEL_PATH)
+
+class OrderFeatures(BaseModel):
+    city: str = "Bengaluru"
+    meal_slot: str = "Dinner"
+    delivery_platform: str = "Zomato"
+    payment_method: str = "UPI"
+    restaurant_type: str = "Casual"
+    order_amount: float = 450.0
+    distance_km: float = 5.0
+    num_items: int = 3
+    restaurant_rating: float = 4.2
+    is_peak_hour: int = 1
+    is_pro_subscriber: int = 0
+
+class SupportQuery(BaseModel):
+    query: str
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+@app.post("/predict/delivery-time")
+def predict_delivery_time(features: OrderFeatures):
+    df = pd.DataFrame([features.model_dump()])
+    pred = delivery_model.predict(df)[0]
+    return {"estimated_delivery_time_mins": round(float(pred), 1)}
+
+@app.post("/predict/cancellation-risk")
+def predict_cancellation(features: OrderFeatures):
+    df = pd.DataFrame([features.model_dump()])
+    prob = cancellation_model.predict_proba(df)[0, 1]
+    return {
+        "cancellation_risk": round(float(prob), 4),
+        "risk_level": "high" if prob > 0.5 else "low"
+    }
+
+@app.post("/support/query")
+def support(query: SupportQuery):
+    return {"answer": answer_query(query.query)}
