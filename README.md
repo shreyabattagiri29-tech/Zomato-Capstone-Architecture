@@ -51,7 +51,12 @@ Data loading and feature engineering
 ├── requirements.txt         # Python dependencies
 └── README.md
 ```
+## Languages and tools
 
+- **Python** — data processing, model training, and the FastAPI service
+- **YAML** — GitHub Actions CI workflow
+- **Markdown** — project documentation
+- 
 ## Getting Started
 
 ### 1. Clone and install dependencies
